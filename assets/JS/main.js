@@ -1,4 +1,4 @@
-/* Kraken Repairs — main.js
+/* Kraken Tech Repair — main.js
    - Mobile nav toggle
    - Smooth page transitions (fade out on navigation)
    - Web3Forms AJAX enhancement (still works without JS)
@@ -11,8 +11,8 @@
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
   // Page load fade-in
-  window.addEventListener("DOMContentLoaded", () => {
-    document.body.classList.remove("is-loading");
+  window.addEventListener("pageshow", () => {
+    document.body.classList.remove("is-leaving");
   });
 
   // Mobile nav
@@ -23,6 +23,7 @@
     if (!toggle || !menu) return;
     menu.classList.toggle("is-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
 
   if (toggle && menu) {
@@ -39,7 +40,7 @@
 
     // Close on Escape
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") setNav(false);
+      if (e.key === "Escape" && menu.classList.contains("is-open")) { setNav(false); toggle.focus(); }
     });
   }
 
@@ -59,7 +60,7 @@
     const a = e.target.closest("a[data-nav]");
     if (!a) return;
 
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (!isSameOriginLink(a)) return;
 
     const url = new URL(a.href, window.location.href);
@@ -102,12 +103,12 @@
         const res = await fetch(form.action, {
           method: "POST",
           body: formData,
-          headers: { Accept: "application/JSon" },
+          headers: { Accept: "application/json" },
         });
 
         const data = await res.json().catch(() => ({}));
 
-        if (res.ok && (data.success === true || data.message)) {
+        if (res.ok && data.success === true) {
           form.reset();
           setStatus("Thanks — we’ve received your enquiry and will call you back soon.", "is-ok");
           return;
